@@ -4,6 +4,7 @@ Ultra-low-latency, zero-trust distributed resource pooling system in **Rust** (+
 
 ## Documentation
 
+- [Master Technical Blueprint (Concise)](docs/blueprint.md)
 - [Phased Implementation Plan](docs/implementation-plan.md)
 - [Architecture Overview](docs/architecture.md)
 - [Core Execution Lifecycle](docs/core-execution.md)
