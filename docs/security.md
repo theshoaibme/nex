@@ -4,6 +4,7 @@ Nex is designed under a **zero-trust, breach-containment** model: no node is tru
 
 ## 1. Identity, Transport & Forward Secrecy
 - **Node Identity (`Ed25519`):** Every node generates a hardware-backed or OS-keystore-protected Ed25519 keypair.
+- **Mobile Passkey / Secure Enclave Auth:** Admin authorization and cluster join approvals support **FIDO2 / Passkey** hardware-backed keys stored on the user's phone/device.
 - **Mutual TLS (`mTLS`) over QUIC:** All control and P2P data channels require mutual authentication.
 - **Perfect Forward Secrecy (PFS):** Session keys are negotiated via ephemeral **X25519** key exchange and rotated automatically, so compromising a long-term key cannot decrypt past traffic.
 

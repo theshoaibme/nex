@@ -1,0 +1,13 @@
+[package]
+name = "nex-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "nex"
+path = "src/main.rs"
+
+[dependencies]
+nex-core = { path = "../nex-core" }
+nex-hal = { path = "../nex-hal" }
+nex-health = { path = "../nex-health" }

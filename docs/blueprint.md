@@ -15,10 +15,11 @@
 - **Tiny Footprint:** Single native binary compiled with `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = "symbols"`.
 
 ## 3. Zero-Trust Security & Anti-Reverse-Engineering (`nex-sec`)
-- **Identity & Transport:** Hardware/keystore-backed **Ed25519** + **mTLS** + ephemeral **X25519** (Forward Secrecy).
+- **Identity & Transport:** Hardware/keystore-backed **Ed25519** + **Mobile Passkey / Secure Enclave MFA** + **mTLS** + ephemeral **X25519** (Forward Secrecy).
 - **Data & Storage Encryption:** Client-side **AES-256-GCM (AES-NI)** / **XChaCha20-Poly1305** + **BLAKE3** integrity verification.
 - **Breach Containment:** Scoped **RBAC** capability tokens, OS sandboxing, auto-quarantine & key rotation on anomaly.
 - **Binary Hardening:** Stripped symbols, string obfuscation, runtime anti-debugging, BLAKE3 self-integrity check, zero embedded secrets, OS code signing.
+- **Zero-Hardcoding Policy:** All thresholds, ports, roles, quotas, and storage endpoints are 100% runtime-configurable.
 
 ## 4. Serverless P2P, Caching & Bandwidth (`nex-net` / `nex-store`)
 - **Zero-Server LAN:** **mDNS / UDP** auto-discovery; supports 10–12+ simultaneous devices.

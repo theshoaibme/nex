@@ -14,4 +14,5 @@ Ultra-low-latency, zero-trust distributed resource pooling system in **Rust** (+
 - [Cross-Platform Compatibility (`nex-hal`)](docs/cross-platform.md)
 - [Networking, Caching & Bandwidth Optimization](docs/networking.md)
 - [Device Health & Thermal Telemetry](docs/health-monitoring.md)
+- [Distributed RAM Pooling & Preemption](docs/memory-pooling.md)
 - [Pluggable Encrypted Storage](docs/storage.md)
