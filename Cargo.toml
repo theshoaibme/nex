@@ -4,6 +4,10 @@ members = [
     "crates/nex-core",
     "crates/nex-hal",
     "crates/nex-health",
+    "crates/nex-sec",
+    "crates/nex-store",
+    "crates/nex-mem",
+    "crates/nex-net",
     "crates/nex-cli",
 ]
 

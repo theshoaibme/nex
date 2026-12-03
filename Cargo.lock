@@ -9,6 +9,10 @@ dependencies = [
  "nex-core",
  "nex-hal",
  "nex-health",
+ "nex-mem",
+ "nex-net",
+ "nex-sec",
+ "nex-store",
 ]
 
 [[package]]
@@ -27,4 +31,32 @@ name = "nex-health"
 version = "0.1.0"
 dependencies = [
  "nex-core",
+]
+
+[[package]]
+name = "nex-mem"
+version = "0.1.0"
+dependencies = [
+ "nex-core",
+]
+
+[[package]]
+name = "nex-net"
+version = "0.1.0"
+dependencies = [
+ "nex-core",
+]
+
+[[package]]
+name = "nex-sec"
+version = "0.1.0"
+dependencies = [
+ "nex-core",
+]
+
+[[package]]
+name = "nex-store"
+version = "0.1.0"
+dependencies = [
+ "nex-sec",
 ]
