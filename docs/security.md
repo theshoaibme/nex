@@ -20,3 +20,9 @@ Nex is designed under a **zero-trust, breach-containment** model: no node is tru
 ## 4. Runtime & Supply-Chain Integrity
 - **Binary Attestation:** Nodes verify signed `nex` binary hashes before joining the mesh.
 - **Continuous Vulnerability Scanning:** Automated `cargo audit` and `cargo deny` checks in CI/CD to catch vulnerable Rust/C++ dependencies early.
+
+## 5. Binary Hardening & Anti-Reverse-Engineering
+- **Compile-Time Stripping & Obfuscation:** Release builds use `strip = "symbols"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` (eliminating debug/panic string tables), and compile-time string/literal obfuscation for sensitive protocol paths.
+- **Anti-Debugging & Self-Integrity:** Runtime debugger/ptrace detection and **BLAKE3** self-integrity checks before loading keys.
+- **Zero Embedded Secrets:** No master keys or static credentials are ever compiled into the binary; all cluster access relies on OS keystore-backed **Ed25519** keys and short-lived peer-issued capability tokens, so reverse-engineering the binary reveals no user data or cluster access.
+- **OS Code Signing:** Binaries are signed and notarized on macOS, Windows, and Linux.

@@ -2,8 +2,8 @@
 
 Nex supports flexible distribution across desktop, headless CLI, and containerized environments:
 
-## 1. Native Rust Desktop App (`Tauri + SolidJS`)
-- **Why Tauri + SolidJS:** Rust backend for memory safety and native speed, OS native WebView (zero bundled Chromium overhead), and SolidJS (no Virtual DOM) for instant UI updates.
+## 1. Native Rust Desktop App (Ultra-Low Footprint)
+- **Minimal-Resource UI:** Built with **100% Pure Rust GPU UI (`Slint` / `Iced`)** or **Tauri + SolidJS**—no bundled Chromium, minimal RAM overhead, and tiny binary size (few MBs via `lto = "fat"`, `strip = true`, `panic = "abort"`).
 - **Native Installers:** Packaged as `.dmg` (macOS), `.msi`/`.exe` (Windows), and `.deb`/`.AppImage` (Linux).
 - **Capabilities:** One-click cluster join, live topology map (10–12+ devices), CPU/RAM/GPU thermal gauges, RBAC permissions, and encrypted storage controls.
 
