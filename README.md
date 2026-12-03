@@ -4,8 +4,10 @@ Ultra-low-latency, zero-trust distributed resource pooling system in **Rust** (+
 
 ## Documentation
 
+- [Phased Implementation Plan](docs/implementation-plan.md)
 - [Architecture Overview](docs/architecture.md)
 - [Core Execution Lifecycle](docs/core-execution.md)
+- [User Interface & VS Code Extension](docs/ui-and-dx.md)
 - [Zero-Trust Security & Compromise Resilience](docs/security.md)
 - [Root Permissions, RBAC & Multi-Device Tracking](docs/permissions-and-devices.md)
 - [Cross-Platform Compatibility (`nex-hal`)](docs/cross-platform.md)
