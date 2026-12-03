@@ -29,7 +29,12 @@
 ## 5. Health & Thermal Protection (`nex-health`)
 - Continuous **CPU, RAM, and GPU temperature** & memory-pressure telemetry; auto-throttles or migrates workloads before thermal limits.
 
-## 6. Distribution
+## 6. Zero Data Loss, Consistency & Disconnect Recovery
+- **Atomic WAL & Checkpointing:** State changes use a local **Write-Ahead Log (WAL)** and periodic encrypted checkpoints; partial chunks are never committed.
+- **Mismatch Prevention (`BLAKE3`):** Every block is verified by its **BLAKE3** hash—on disconnect/reconnect, only verified missing chunks are resumed idempotently.
+- **Replication / Erasure Coding:** Critical data/checkpoints replicate across multiple healthy nodes so a sudden node drop causes zero data loss.
+
+## 7. Distribution & Terminal CLI
+- **Terminal CLI (`nex`):** Full control via `nex start`, `nex join <token>`, `nex status`, `nex run`, `nex logs`, `nex nodes`.
 - **Native Desktop App:** Ultra-low-footprint **Tauri + SolidJS** (or Pure Rust `Slint`/`Iced`) — `.dmg`, `.msi`, `.deb`/`.AppImage`.
-- **Headless CLI:** Standalone `nex` binary.
 - **Container:** Multi-arch **Docker** (`nex-node` with `--gpus all`).
