@@ -22,7 +22,7 @@ This plan covers the complete end-to-end build of **Nex** before any production 
 - Implement latency-aware, thermal-aware dynamic scheduler (`nex-root` / leader election) supporting 10–12+ simultaneous nodes and seamless checkpoint migration.
 - Enforce OS-level worker sandboxing (`namespaces`/`seccomp`, macOS Sandbox, Windows Job Objects).
 
-## Phase 5: Embedded Web Dashboard & VS Code Extension
-- Embed WebSocket-driven **Web Dashboard** into `nex` binary (`axum`).
-- Build **VS Code Extension** for 1-click `.ipynb`-style remote/mesh execution and live telemetry.
-- Package single native binaries for macOS, Windows, and Linux.
+## Phase 5: Native Rust Desktop App & Packaging
+- Build **Native Rust Desktop App** (**Tauri + SolidJS** or **Iced/Slint**) connected directly to the local `nex` daemon via IPC.
+- Finalize `nex` headless CLI (`start`, `join`, `status`, `run`).
+- Package single native installers/binaries for macOS, Windows, and Linux.
