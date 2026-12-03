@@ -2,6 +2,78 @@
 
 **Nex** is a high-performance, ultra-low-latency, cross-platform distributed resource-sharing system written in **Rust** (with **C++20 / CUDA / SIMD / Assembly** for compute hot paths). It unifies CPU, RAM, GPU, Network, and pluggable encrypted Storage across local PCs, remote machines, and cloud servers into a single logical cluster.
 
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Access["🎛️ Control & Distribution"]
+        direction LR
+        UI["🖥️ Desktop App"]
+        CLI["⌨️ nex CLI"]
+        DOC["🐳 nex-node"]
+    end
+
+    subgraph Core["🧠 nex-core · Orchestration"]
+        direction LR
+        ROOT["👑 nex-root"]
+        SCHED["⚡ Dynamic Scheduler"]
+        WAL["📜 WAL & Checkpoints"]
+    end
+
+    subgraph Sec["🛡️ nex-sec · Zero-Trust"]
+        direction LR
+        ID["🔑 Ed25519 + Passkey"]
+        MTLS["🔒 mTLS + X25519"]
+        RBAC["🛂 RBAC & Cap Tokens"]
+        GUARD["🚨 Sandbox & Quarantine"]
+    end
+
+    subgraph Net["🌐 nex-net · P2P Mesh"]
+        direction LR
+        LAN["📡 mDNS LAN"]
+        WAN["🕳️ QUIC NAT Punch"]
+        CODEC["🗜️ rkyv + LZ4/Zstd"]
+    end
+
+    subgraph Resources["⚙️ Resource Pool & Telemetry"]
+        direction LR
+        MEM["🧬 nex-mem · RAM Pool"]
+        PRE["🔄 Preempt & Spill"]
+        COMP["🚀 C++20 / CUDA / SIMD"]
+        HEALTH["🌡️ nex-health · Thermal"]
+    end
+
+    subgraph Store["💾 nex-store · Encrypted Storage"]
+        direction LR
+        ENC["🔐 AES-GCM / BLAKE3"]
+        NVME["💿 Local NVMe"]
+        OBJ["☁️ S3 / R2"]
+        HF["🤗 Private HF"]
+    end
+
+    subgraph HAL["🧩 nex-hal · OS Primitives"]
+        direction LR
+        LNX["🐧 Linux · io_uring"]
+        MAC["🍎 macOS · kqueue/Metal"]
+        WIN["🪟 Windows · IOCP/DirectML"]
+    end
+
+    Access --> Core
+    Core <--> Sec
+    Core --> Net
+    Net <--> Resources
+    Core --> Resources
+    HEALTH -.->|Throttle / Migrate| SCHED
+    MEM <--> PRE
+    PRE -.-> NVME
+    Resources <--> ENC
+    ENC --> NVME
+    ENC --> OBJ
+    ENC --> HF
+    Resources --> HAL
+    Net --> HAL
+```
+
 ## Core Design Principles
 
 1. **Serverless Local P2P & Control Separation**
