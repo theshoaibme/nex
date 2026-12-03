@@ -1,12 +1,15 @@
-# Nex — Native Desktop App & CLI (`nex-ui`)
+# Nex — Native Desktop App, CLI & Docker Distribution (`nex-ui`)
 
-Nex delivers a **fast, Rust-based native desktop application** alongside a lightweight **CLI** (`nex`), with zero browser or IDE dependencies required.
+Nex supports flexible distribution across desktop, headless CLI, and containerized environments:
 
-## 1. Native Rust Desktop App
-- **Recommended Stack:** **Tauri (Rust backend) + SolidJS** (zero Virtual DOM, fine-grained reactivity) or **100% Pure Rust GPU-rendered UI (`Iced` / `Slint`)** for maximum speed and minimal RAM footprint.
-- **Instant Cluster Control:** One-click connect/join (`nex join`), live topology map of all 10–12+ connected devices (macOS, Windows, Linux).
-- **Live Health & Thermal Telemetry:** Real-time CPU, RAM, GPU VRAM, and **device temperature** gauges with thermal-throttle alerts.
-- **Permissions & Storage:** Manage RBAC roles, per-device resource quotas, and pluggable encrypted storage backends (local, S3, Hugging Face).
+## 1. Native Rust Desktop App (`Tauri + SolidJS`)
+- **Why Tauri + SolidJS:** Rust backend for memory safety and native speed, OS native WebView (zero bundled Chromium overhead), and SolidJS (no Virtual DOM) for instant UI updates.
+- **Native Installers:** Packaged as `.dmg` (macOS), `.msi`/`.exe` (Windows), and `.deb`/`.AppImage` (Linux).
+- **Capabilities:** One-click cluster join, live topology map (10–12+ devices), CPU/RAM/GPU thermal gauges, RBAC permissions, and encrypted storage controls.
 
-## 2. Lightweight CLI (`nex`)
-- Headless mode for power users and automated servers: `nex start`, `nex join <token>`, `nex status`, `nex run`.
+## 2. Standalone Headless Binary (`nex`)
+- Single static Rust binary for minimal-footprint headless nodes (`nex start`, `nex join <token>`, `nex status`, `nex run`).
+
+## 3. Docker Container (`nex-node`)
+- Lightweight distroless/Alpine-based Docker image for instant, reproducible deployment on Linux hosts, servers, or isolated worker sandboxes.
+- Supports **NVIDIA Container Toolkit (`--gpus all`)** and host-network/QUIC port mapping for near-native P2P and GPU performance.
