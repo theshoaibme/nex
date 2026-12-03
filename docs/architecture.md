@@ -4,9 +4,9 @@
 
 ## Core Design Principles
 
-1. **Control Plane vs. Data Plane Separation**
-   - **`nex-root` (Coordinator):** Lightweight, lock-free async control plane (`tokio` + `io_uring` / `kqueue` / `IOCP`) handling node registration, heartbeats, health checks, and dynamic scheduling. It never processes heavy tensor/data traffic directly.
-   - **Peer-to-Peer Data Plane:** Worker nodes (`nex-agent`) exchange model shards, tensors, and cached blocks directly via **QUIC (`quinn`) / gRPC (`tonic`) / RDMA** with zero-copy serialization (`rkyv`).
+1. **Serverless Local P2P & Control Separation**
+   - **Zero-Server Local Mesh:** On a local network (LAN/Ethernet/Wi-Fi), PCs auto-discover each other via **mDNS / UDP broadcast** and form a direct peer-to-peer mesh—no central cloud server required.
+   - **Dynamic Coordinator (`nex-root`) / Leader Election:** Any local PC can act as the lightweight scheduler/initiator (`tokio` + `io_uring` / `kqueue` / `IOCP`) for a job, while heavy tensor/data traffic flows **peer-to-peer** via **QUIC (`quinn`) / RDMA** with zero-copy serialization (`rkyv`).
 
 2. **5 Resource Pillars (Trait-Based Pluggable Abstractions)**
    - **CPU:** Distributed task scheduling and async orchestration.
