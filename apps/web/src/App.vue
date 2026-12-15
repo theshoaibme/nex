@@ -18,7 +18,6 @@ import {
   Terminal,
   Thermometer,
   Trash2,
-  Wifi,
 } from '@lucide/vue'
 import deviceLaptopImg from '@/assets/device-laptop.png'
 import devicePcImg from '@/assets/device-pc.png'
@@ -37,26 +36,8 @@ type NavSection = 'mesh' | 'storage' | 'cli' | 'security'
 const isDark = ref(true)
 const activeNav = ref<NavSection>('mesh')
 
-// Local system is always the default Host node
 function randInt(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min
-}
-
-function createLocalHost(): MeshNode {
-  return {
-    id: 'local-host',
-    name: 'MacBook Pro M4',
-    deviceType: 'laptop',
-    role: 'Host',
-    address: '127.0.0.1:47822',
-    status: 'online',
-    cpuPct: randInt(18, 55),
-    ramUsedGb: randInt(8, 24),
-    ramTotalGb: 64,
-    gpuPct: randInt(12, 48),
-    tempC: randInt(44, 64),
-    connectedTo: [],
-  }
 }
 
 function createSandboxMesh(): MeshNode[] {
@@ -105,9 +86,7 @@ const formError = ref<string | null>(null)
 const selectedNode = computed(
   () => nodes.value.find((n) => n.id === selectedNodeId.value) ?? null,
 )
-
-const onlineCount = computed(() => nodes.value.filter((n) => n.status === 'online').length)
-const peerCount = computed(() => Math.max(0, nodes.value.length - 1))
+const isEditingNode = ref(false)
 
 const cliCommands = computed(() => [
   { label: 'Start Host', cmd: 'cargo run -p nex-cli -- start --discovery-port 47822' },
@@ -186,19 +165,6 @@ function connectNode() {
   activeNav.value = 'mesh'
 }
 
-function loadSandbox() {
-  nodes.value = createSandboxMesh()
-  selectedNodeId.value = 'local-host'
-  activeNav.value = 'mesh'
-}
-
-function clearPeers() {
-  const host = nodes.value.find((n) => n.role === 'Host') ?? createLocalHost()
-  host.connectedTo = []
-  nodes.value = [host]
-  selectedNodeId.value = host.id
-}
-
 function focusConnect() {
   activeNav.value = 'mesh'
   const input = deviceInputRef.value?.querySelector('input') ?? (deviceInputRef.value as HTMLInputElement | null)
@@ -258,13 +224,19 @@ onUnmounted(() => {
       <!-- LEFT SIDE: Navigation & Connected Devices -->
       <aside class="flex w-full shrink-0 flex-col gap-2.5 lg:w-64 lg:overflow-y-auto">
         <Card class="gap-2 py-3">
-          <CardHeader class="flex flex-row items-center gap-2.5 px-4">
-            <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Network class="size-4" />
+          <CardHeader class="flex flex-row items-center justify-between px-4">
+            <div class="flex items-center gap-2.5">
+              <div class="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Network class="size-4" />
+              </div>
+              <CardTitle class="text-sm">Nex</CardTitle>
             </div>
-            <CardTitle class="text-sm">Nex</CardTitle>
+            <Button variant="ghost" size="icon" class="size-7" @click="toggleTheme" aria-label="Toggle theme">
+              <Sun v-if="isDark" class="size-4" />
+              <Moon v-else class="size-4" />
+            </Button>
           </CardHeader>
-          <CardContent class="grid grid-cols-4 gap-1 px-3 lg:flex lg:flex-col">
+          <CardContent class="grid grid-cols-2 gap-1 px-3 sm:grid-cols-4 lg:flex lg:flex-col">
             <Button
               :variant="activeNav === 'mesh' ? 'default' : 'ghost'"
               size="sm"
@@ -272,7 +244,7 @@ onUnmounted(() => {
               @click="activeNav = 'mesh'"
             >
               <Activity class="size-4" />
-              Mesh
+              Device
             </Button>
             <Button
               :variant="activeNav === 'storage' ? 'default' : 'ghost'"
@@ -349,7 +321,7 @@ onUnmounted(() => {
           @connect="focusConnect"
         />
 
-        <div v-else-if="activeNav === 'storage'" class="grid gap-4 sm:grid-cols-3">
+        <div v-else-if="activeNav === 'storage'" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Card v-for="item in [
             { name: 'Local CAS', cipher: 'AES-256-GCM', icon: Database },
             { name: 'S3 Store', cipher: 'XChaCha20', icon: HardDrive },
@@ -385,7 +357,7 @@ onUnmounted(() => {
           </Card>
         </div>
 
-        <div v-else class="grid gap-4 sm:grid-cols-3">
+        <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Card v-for="sec in [
             { title: 'Ed25519', tag: 'Identity' },
             { title: 'X25519 mTLS', tag: 'Transport' },
@@ -411,10 +383,50 @@ onUnmounted(() => {
               <img :src="deviceImage(selectedNode.deviceType)" :alt="selectedNode.name" class="size-5 shrink-0 object-contain" />
               <CardTitle class="truncate text-sm">{{ selectedNode.name }}</CardTitle>
             </div>
-            <Badge variant="secondary">{{ selectedNode.role }}</Badge>
+            <div class="flex items-center gap-1">
+              <Badge variant="secondary">{{ selectedNode.role }}</Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                class="h-6 px-2.5 text-xs"
+                @click="isEditingNode = !isEditingNode"
+              >
+                {{ isEditingNode ? 'Done' : 'Edit' }}
+              </Button>
+            </div>
           </CardHeader>
           <CardContent class="flex flex-col gap-2 px-4 text-xs">
-            <Input v-model="selectedNode.name" placeholder="Device name" class="h-7 text-xs" />
+            <template v-if="isEditingNode">
+              <div class="grid grid-cols-2 gap-1.5">
+                <Button
+                  :variant="selectedNode.deviceType === 'laptop' ? 'default' : 'outline'"
+                  size="sm"
+                  class="h-7"
+                  @click="selectedNode.deviceType = 'laptop'"
+                >
+                  Laptop
+                </Button>
+                <Button
+                  :variant="selectedNode.deviceType === 'pc' ? 'default' : 'outline'"
+                  size="sm"
+                  class="h-7"
+                  @click="selectedNode.deviceType = 'pc'"
+                >
+                  PC
+                </Button>
+              </div>
+              <Input v-model="selectedNode.name" placeholder="Device name" class="h-7 text-xs" />
+              <div class="grid grid-cols-[1.6fr_1fr] gap-1.5">
+                <Input v-model="selectedNode.address" placeholder="Address" class="h-7 font-mono text-xs" />
+                <Input
+                  :model-value="selectedNode.ramTotalGb ?? 64"
+                  @update:model-value="selectedNode.ramTotalGb = Number($event) || 16"
+                  type="number"
+                  placeholder="RAM GB"
+                  class="h-7 font-mono text-xs"
+                />
+              </div>
+            </template>
             <div class="flex items-center justify-between text-muted-foreground">
               <span>Address</span>
               <span class="font-mono text-foreground">{{ selectedNode.address }}</span>
@@ -529,44 +541,5 @@ onUnmounted(() => {
         </Card>
       </aside>
     </div>
-
-    <!-- BOTTOM SIDE: Status & Quick Navigation Dock -->
-    <footer class="mx-4 mb-4 flex items-center justify-between rounded-lg bg-muted/55 px-4 py-2.5">
-      <div class="flex items-center gap-2">
-        <Badge :variant="peerCount > 0 ? 'success' : 'outline'">
-          <Wifi class="size-3" />
-          {{ onlineCount }} Node{{ onlineCount === 1 ? '' : 's' }} · {{ peerCount }} Peer{{ peerCount === 1 ? '' : 's' }}
-        </Badge>
-        <div class="flex items-center gap-1 md:hidden">
-          <Button :variant="activeNav === 'mesh' ? 'default' : 'ghost'" size="icon" @click="activeNav = 'mesh'">
-            <Activity class="size-4" />
-          </Button>
-          <Button :variant="activeNav === 'storage' ? 'default' : 'ghost'" size="icon" @click="activeNav = 'storage'">
-            <HardDrive class="size-4" />
-          </Button>
-          <Button :variant="activeNav === 'cli' ? 'default' : 'ghost'" size="icon" @click="activeNav = 'cli'">
-            <Terminal class="size-4" />
-          </Button>
-          <Button :variant="activeNav === 'security' ? 'default' : 'ghost'" size="icon" @click="activeNav = 'security'">
-            <ShieldCheck class="size-4" />
-          </Button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <Button variant="secondary" size="sm" @click="loadSandbox">
-          <RefreshCw class="size-3.5" />
-          Sandbox
-        </Button>
-        <Button v-if="peerCount > 0" variant="ghost" size="sm" @click="clearPeers">
-          <Trash2 class="size-3.5" />
-          Clear Peers
-        </Button>
-        <Button variant="outline" size="icon" @click="toggleTheme" aria-label="Toggle theme">
-          <Sun v-if="isDark" class="size-4" />
-          <Moon v-else class="size-4" />
-        </Button>
-      </div>
-    </footer>
   </div>
 </template>

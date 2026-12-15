@@ -50,16 +50,16 @@ const positioned = computed<PositionedNode[]>(() => {
   }
 
   const peers = list.filter((_, i) => i !== centerIdx)
-  const result: PositionedNode[] = [{ node: centerNode, x: 50, y: 50 }]
+  const result: PositionedNode[] = [{ node: centerNode, x: 50, y: 52 }]
   const radiusX = 33
-  const radiusY = 33
+  const radiusY = 29
 
   peers.forEach((peer, idx) => {
     const angle = (idx / peers.length) * Math.PI * 2 - Math.PI / 2
     result.push({
       node: peer,
       x: 50 + Math.cos(angle) * radiusX,
-      y: 50 + Math.sin(angle) * radiusY,
+      y: 52 + Math.sin(angle) * radiusY,
     })
   })
 
@@ -140,8 +140,8 @@ function deviceImage(type: MeshNode['deviceType']) {
               ? 'text-primary/45'
               : 'text-muted-foreground/25',
         ]"
-        stroke-width="0.25"
-        stroke-dasharray="1 0.8"
+        stroke-width="0.6"
+        stroke-dasharray="1.4 1"
       />
     </svg>
 
@@ -155,10 +155,10 @@ function deviceImage(type: MeshNode['deviceType']) {
       :class="[
         'absolute -translate-x-1/2 -translate-y-1/2 flex aspect-square w-56 flex-col items-center justify-center gap-0 rounded-lg bg-transparent p-2 text-foreground cursor-pointer transition-[scale,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
         zoomedId === item.node.id
-          ? 'z-20 scale-100'
+          ? 'z-20 scale-[0.8] sm:scale-100'
           : zoomedId !== null
-            ? 'z-0 scale-[0.45] opacity-40'
-            : 'z-10 scale-[0.58]',
+            ? 'z-0 scale-[0.35] opacity-40 sm:scale-[0.45]'
+            : 'z-10 scale-[0.42] sm:scale-[0.58]',
       ]"
     >
       <div class="relative flex items-center justify-center">
@@ -216,10 +216,10 @@ function deviceImage(type: MeshNode['deviceType']) {
       </Badge>
     </button>
 
-    <!-- Solo-Node Status + Connect Node Button -->
-    <div v-if="peerCount === 0" class="absolute bottom-4 left-1/2 -translate-x-1/2">
-      <Badge variant="outline" class="bg-background/75">
-        No peers connected
+    <!-- Node Status + Connect Node Button -->
+    <div class="absolute left-3 top-3">
+      <Badge :variant="peerCount > 0 ? 'success' : 'outline'" class="bg-background/75">
+        {{ nodes.length }} Node{{ nodes.length === 1 ? '' : 's' }} · {{ peerCount }} Peer{{ peerCount === 1 ? '' : 's' }}
       </Badge>
     </div>
     <div class="absolute right-3 top-3">
