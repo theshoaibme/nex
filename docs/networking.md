@@ -2,6 +2,7 @@
 
 ## 1. Serverless Local P2P & WAN Connectivity
 - **Zero-Server LAN Discovery:** On local networks, `nex` nodes auto-discover each other via **mDNS / UDP broadcast** and form a direct peer-to-peer mesh with no central server required.
+- **Share Pin join (implemented):** A host runs `nex start` then `nex pin create` to mint a short-lived **6-digit Share Pin**. A guest joins with `nex join --pin <code> [--peer host:discovery_port]`. Pin redeem happens over UDP discovery; admitted peers connect over **QUIC (`quinn`)**. Use `--peer` when broadcast/mDNS is blocked (VLAN / AP isolation).
 - **WAN & Cross-Country Traversal:** Across networks and firewalls, nodes establish encrypted **QUIC (`quinn`)** tunnels using NAT hole-punching and optional relay fallback.
 - **Zero-Copy Transport:** Messages and tensor metadata use zero-copy serialization (`rkyv`) on top of `io_uring` (Linux), `kqueue` (macOS), and `IOCP` (Windows).
 

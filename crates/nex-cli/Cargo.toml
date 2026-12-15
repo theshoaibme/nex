@@ -8,10 +8,13 @@ name = "nex"
 path = "src/main.rs"
 
 [dependencies]
-nex-core = { path = "../nex-core" }
-nex-hal = { path = "../nex-hal" }
-nex-health = { path = "../nex-health" }
-nex-mem = { path = "../nex-mem" }
-nex-net = { path = "../nex-net" }
-nex-sec = { path = "../nex-sec" }
-nex-store = { path = "../nex-store" }
+nex-core = { workspace = true }
+nex-hal = { workspace = true }
+nex-health = { workspace = true }
+nex-mem = { workspace = true }
+nex-net = { workspace = true }
+nex-sec = { workspace = true }
+nex-store = { workspace = true }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true }

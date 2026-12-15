@@ -2,8 +2,22 @@
 
 Ultra-low-latency, zero-trust distributed resource pooling system in **Rust** (+ C++/SIMD).
 
+## Quick start (local mesh)
+
+```bash
+cargo run -p nex-cli -- start
+# other terminal (same NEX_HOME):
+cargo run -p nex-cli -- pin create
+# guest (different NEX_HOME):
+cargo run -p nex-cli -- join --pin <CODE> --peer 127.0.0.1:47822
+cargo run -p nex-cli -- status
+```
+
+See [Implementation Status](docs/implementation-status.md) for what is implemented vs deferred.
+
 ## Documentation
 
+- [Implementation Status](docs/implementation-status.md)
 - [Master Technical Blueprint (Concise)](docs/blueprint.md)
 - [Phased Implementation Plan](docs/implementation-plan.md)
 - [Architecture Overview](docs/architecture.md)

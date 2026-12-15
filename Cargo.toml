@@ -16,6 +16,30 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 
+[workspace.dependencies]
+anyhow = "1"
+bincode = "1.3"
+blake3 = "1.5"
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+hex = "0.4"
+quinn = "0.11"
+rand = "0.8"
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+serde = { version = "1", features = ["derive"] }
+sysinfo = "0.33"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+nex-core = { path = "crates/nex-core" }
+nex-hal = { path = "crates/nex-hal" }
+nex-health = { path = "crates/nex-health" }
+nex-sec = { path = "crates/nex-sec" }
+nex-store = { path = "crates/nex-store" }
+nex-mem = { path = "crates/nex-mem" }
+nex-net = { path = "crates/nex-net" }
+
 [profile.release]
 opt-level = "z"
 lto = "fat"

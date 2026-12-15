@@ -4,4 +4,19 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-nex-core = { path = "../nex-core" }
+nex-core = { workspace = true }
+nex-sec = { workspace = true }
+nex-hal = { workspace = true }
+nex-health = { workspace = true }
+anyhow = { workspace = true }
+bincode = { workspace = true }
+quinn = { workspace = true }
+rcgen = { workspace = true }
+rustls = { workspace = true }
+serde = { workspace = true }
+tokio = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

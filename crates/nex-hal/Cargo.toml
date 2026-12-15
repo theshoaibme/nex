@@ -4,4 +4,5 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-nex-core = { path = "../nex-core" }
+nex-core = { workspace = true }
+sysinfo = { workspace = true }

@@ -8,7 +8,8 @@ Nex supports flexible distribution across desktop, headless CLI, and containeriz
 - **Capabilities:** One-click cluster join, live topology map (10–12+ devices), CPU/RAM/GPU thermal gauges, RBAC permissions, and encrypted storage controls.
 
 ## 2. Standalone Headless Binary (`nex`)
-- Single static Rust binary for minimal-footprint headless nodes (`nex start`, `nex join <token>`, `nex status`, `nex run`).
+- Single static Rust binary for minimal-footprint headless nodes (`nex start`, `nex pin create`, `nex join --pin <code> [--peer host:port]`, `nex status`, `nex probe`, `nex verify-all`).
+- **Share Pin** is the lightweight local join path (no desktop UI required). Desktop topology / one-click join remains a future `nex-ui` surface that will consume the same daemon control socket.
 
 ## 3. Docker Container (`nex-node`)
 - Lightweight distroless/Alpine-based Docker image for instant, reproducible deployment on Linux hosts, servers, or isolated worker sandboxes.

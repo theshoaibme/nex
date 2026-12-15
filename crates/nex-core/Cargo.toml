@@ -2,3 +2,9 @@
 name = "nex-core"
 version.workspace = true
 edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+dirs = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }
