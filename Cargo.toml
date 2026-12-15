@@ -1,14 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/nex-core",
-    "crates/nex-hal",
-    "crates/nex-health",
-    "crates/nex-sec",
-    "crates/nex-store",
-    "crates/nex-mem",
-    "crates/nex-net",
-    "crates/nex-cli",
+    "apps/core",
+    "packages/nex-core",
+    "packages/nex-hal",
+    "packages/nex-health",
+    "packages/nex-sec",
+    "packages/nex-store",
+    "packages/nex-mem",
+    "packages/nex-net",
 ]
 
 [workspace.package]
@@ -32,13 +32,13 @@ serde = { version = "1", features = ["derive"] }
 sysinfo = "0.33"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
-nex-core = { path = "crates/nex-core" }
-nex-hal = { path = "crates/nex-hal" }
-nex-health = { path = "crates/nex-health" }
-nex-sec = { path = "crates/nex-sec" }
-nex-store = { path = "crates/nex-store" }
-nex-mem = { path = "crates/nex-mem" }
-nex-net = { path = "crates/nex-net" }
+nex-core = { path = "packages/nex-core" }
+nex-hal = { path = "packages/nex-hal" }
+nex-health = { path = "packages/nex-health" }
+nex-sec = { path = "packages/nex-sec" }
+nex-store = { path = "packages/nex-store" }
+nex-mem = { path = "packages/nex-mem" }
+nex-net = { path = "packages/nex-net" }
 
 [profile.release]
 opt-level = "z"

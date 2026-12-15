@@ -1,0 +1,10 @@
+{
+  "name": "@nex/health",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-health",
+    "test": "cargo test -p nex-health",
+    "check-types": "cargo check -p nex-health"
+  }
+}

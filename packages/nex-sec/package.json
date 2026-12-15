@@ -1,0 +1,10 @@
+{
+  "name": "@nex/sec",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-sec",
+    "test": "cargo test -p nex-sec",
+    "check-types": "cargo check -p nex-sec"
+  }
+}

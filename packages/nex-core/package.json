@@ -1,0 +1,10 @@
+{
+  "name": "@nex/core",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-core",
+    "test": "cargo test -p nex-core",
+    "check-types": "cargo check -p nex-core"
+  }
+}

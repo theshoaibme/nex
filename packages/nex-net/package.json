@@ -1,0 +1,10 @@
+{
+  "name": "@nex/net",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-net",
+    "test": "cargo test -p nex-net",
+    "check-types": "cargo check -p nex-net"
+  }
+}

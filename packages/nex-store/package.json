@@ -1,0 +1,10 @@
+{
+  "name": "@nex/store",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-store",
+    "test": "cargo test -p nex-store",
+    "check-types": "cargo check -p nex-store"
+  }
+}

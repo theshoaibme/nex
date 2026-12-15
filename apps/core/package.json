@@ -1,0 +1,11 @@
+{
+  "name": "core",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build --release -p nex-cli",
+    "dev": "cargo run -p nex-cli",
+    "test": "cargo test -p nex-cli",
+    "check-types": "cargo check -p nex-cli"
+  }
+}

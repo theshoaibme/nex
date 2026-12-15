@@ -1,6 +1,19 @@
-/target
+# Rust
+target/
 **/*.rs.bk
-.DS_Store
+
+# Node / Bun / Turborepo
+node_modules/
+.turbo/
+dist/
+.output/
+
+# Environment & Secrets
 .env
+.env.*
+!.env.example
 *.key
 *.pem
+
+# OS
+.DS_Store

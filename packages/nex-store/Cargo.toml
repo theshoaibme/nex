@@ -1,7 +1,7 @@
 [package]
-name = "nex-health"
+name = "nex-store"
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-nex-core = { path = "../nex-core" }
+nex-sec = { workspace = true }

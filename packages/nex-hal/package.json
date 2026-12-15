@@ -1,0 +1,10 @@
+{
+  "name": "@nex/hal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "cargo build -p nex-hal",
+    "test": "cargo test -p nex-hal",
+    "check-types": "cargo check -p nex-hal"
+  }
+}
