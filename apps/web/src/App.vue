@@ -30,6 +30,7 @@ import CardHeader from '@/components/ui/CardHeader.vue'
 import CardTitle from '@/components/ui/CardTitle.vue'
 import Input from '@/components/ui/Input.vue'
 import Progress from '@/components/ui/Progress.vue'
+import Slider from '@/components/ui/Slider.vue'
 
 type NavSection = 'mesh' | 'storage' | 'cli' | 'security'
 
@@ -199,6 +200,7 @@ onMounted(() => {
   }, 1000)
   telemetryTimer = setInterval(() => {
     for (const node of nodes.value) {
+      if (node.isCustom) continue
       if (node.cpuPct !== null) {
         node.cpuPct = Math.min(98, Math.max(8, node.cpuPct + randInt(-3, 3)))
       }
@@ -387,8 +389,6 @@ onUnmounted(() => {
               <Badge variant="secondary">{{ selectedNode.role }}</Badge>
               <Button
                 variant="outline"
-                size="sm"
-                class="h-6 px-2.5 text-xs"
                 @click="isEditingNode = !isEditingNode"
               >
                 {{ isEditingNode ? 'Done' : 'Edit' }}
@@ -416,15 +416,57 @@ onUnmounted(() => {
                 </Button>
               </div>
               <Input v-model="selectedNode.name" placeholder="Device name" class="h-7 text-xs" />
-              <div class="grid grid-cols-[1.6fr_1fr] gap-1.5">
-                <Input v-model="selectedNode.address" placeholder="Address" class="h-7 font-mono text-xs" />
-                <Input
-                  :model-value="selectedNode.ramTotalGb ?? 64"
-                  @update:model-value="selectedNode.ramTotalGb = Number($event) || 16"
-                  type="number"
-                  placeholder="RAM GB"
-                  class="h-7 font-mono text-xs"
-                />
+              <Input v-model="selectedNode.address" placeholder="Address" class="h-7 font-mono text-xs" />
+              <div class="flex flex-col gap-2">
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-muted-foreground">CPU</span>
+                    <span class="font-mono">{{ selectedNode.cpuPct ?? 0 }}%</span>
+                  </div>
+                  <Slider
+                    :model-value="selectedNode.cpuPct ?? 0"
+                    :min="0"
+                    :max="100"
+                    @update:model-value="selectedNode.cpuPct = $event; selectedNode.isCustom = true"
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-muted-foreground">GPU</span>
+                    <span class="font-mono">{{ selectedNode.gpuPct ?? 0 }}%</span>
+                  </div>
+                  <Slider
+                    :model-value="selectedNode.gpuPct ?? 0"
+                    :min="0"
+                    :max="100"
+                    @update:model-value="selectedNode.gpuPct = $event; selectedNode.isCustom = true"
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-muted-foreground">RAM Used</span>
+                    <span class="font-mono">{{ selectedNode.ramUsedGb ?? 0 }} / {{ selectedNode.ramTotalGb ?? 64 }} GB</span>
+                  </div>
+                  <Slider
+                    :model-value="selectedNode.ramUsedGb ?? 0"
+                    :min="0"
+                    :max="selectedNode.ramTotalGb ?? 64"
+                    @update:model-value="selectedNode.ramUsedGb = $event; selectedNode.isCustom = true"
+                  />
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-muted-foreground">RAM Total</span>
+                    <span class="font-mono">{{ selectedNode.ramTotalGb ?? 64 }} GB</span>
+                  </div>
+                  <Slider
+                    :model-value="selectedNode.ramTotalGb ?? 64"
+                    :min="8"
+                    :max="256"
+                    :step="8"
+                    @update:model-value="selectedNode.ramTotalGb = $event; if ((selectedNode.ramUsedGb ?? 0) > $event) selectedNode.ramUsedGb = $event; selectedNode.isCustom = true"
+                  />
+                </div>
               </div>
             </template>
             <div class="flex items-center justify-between text-muted-foreground">

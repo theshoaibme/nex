@@ -18,6 +18,7 @@ export interface MeshNode {
   ramTotalGb: number | null
   gpuPct: number | null
   tempC: number | null
+  isCustom?: boolean
   connectedTo: string[]
 }
 
