@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "cargo build --release -p nex-cli",
-    "dev": "cargo run -p nex-cli",
+    "dev": "cargo run -p nex-cli -- start",
     "test": "cargo test -p nex-cli",
     "check-types": "cargo check -p nex-cli"
   }
