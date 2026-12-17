@@ -299,7 +299,11 @@ onUnmounted(() => {
               @click="selectedNodeId = node.id; activeNav = 'mesh'"
             >
               <span class="flex items-center gap-2 truncate">
-                <img :src="deviceImage(node.deviceType)" :alt="node.name" class="size-5 shrink-0 object-contain" />
+                <img
+                  :src="deviceImage(node.deviceType)"
+                  :alt="node.name"
+                  :class="['size-5 shrink-0 object-contain', node.deviceType === 'laptop' ? 'scale-110' : '']"
+                />
                 <span class="truncate">{{ node.name }}</span>
               </span>
               <Badge
@@ -382,7 +386,11 @@ onUnmounted(() => {
         <Card v-if="selectedNode" class="gap-2 py-3">
           <CardHeader class="flex flex-row items-center justify-between px-4">
             <div class="flex items-center gap-2 truncate">
-              <img :src="deviceImage(selectedNode.deviceType)" :alt="selectedNode.name" class="size-5 shrink-0 object-contain" />
+              <img
+                :src="deviceImage(selectedNode.deviceType)"
+                :alt="selectedNode.name"
+                :class="['size-5 shrink-0 object-contain', selectedNode.deviceType === 'laptop' ? 'scale-110' : '']"
+              />
               <CardTitle class="truncate text-sm">{{ selectedNode.name }}</CardTitle>
             </div>
             <div class="flex items-center gap-1">
@@ -527,7 +535,7 @@ onUnmounted(() => {
                 class="h-7"
                 @click="newDeviceType = 'laptop'"
               >
-                <img :src="deviceLaptopImg" alt="Laptop" class="size-4 object-contain" />
+                <img :src="deviceLaptopImg" alt="Laptop" class="size-4 scale-110 object-contain" />
                 Laptop
               </Button>
               <Button
