@@ -4,7 +4,14 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/package.json
 COPY apps/core/package.json apps/core/package.json
-RUN bun install --frozen-lockfile || bun install
+COPY packages/nex-core/package.json packages/nex-core/package.json
+COPY packages/nex-hal/package.json packages/nex-hal/package.json
+COPY packages/nex-health/package.json packages/nex-health/package.json
+COPY packages/nex-mem/package.json packages/nex-mem/package.json
+COPY packages/nex-net/package.json packages/nex-net/package.json
+COPY packages/nex-sec/package.json packages/nex-sec/package.json
+COPY packages/nex-store/package.json packages/nex-store/package.json
+RUN bun install --frozen-lockfile
 COPY apps/web apps/web
 RUN cd apps/web && bun run build
 
