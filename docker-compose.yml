@@ -1,0 +1,30 @@
+services:
+  nex-core:
+    build:
+      context: .
+      dockerfile: apps/core/Dockerfile
+    container_name: nex-core
+    restart: unless-stopped
+    environment:
+      - NEX_HOME=/data/nex
+      - NEX_NODE_NAME=Nex Docker Host
+    ports:
+      - "47822:47822/udp"
+      - "47823:47823/tcp"
+      - "50000:50000/udp"
+    volumes:
+      - nex-data:/data/nex
+
+  nex-web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: nex-web
+    restart: unless-stopped
+    depends_on:
+      - nex-core
+    ports:
+      - "3000:80"
+
+volumes:
+  nex-data:

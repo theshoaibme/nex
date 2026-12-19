@@ -1,8 +1,8 @@
 use anyhow::{anyhow, Context, Result};
 use nex_core::{
     now_unix, clear_daemon_meta, write_daemon_meta, ControlRequest, ControlResponse,
-    DaemonEndpoints, HealthStatus, NodeSnapshot, OperationalMode, PeerInfo, PeerRegistry,
-    WireMessage,
+    DaemonEndpoints, DeviceKind, HealthStatus, NodeSnapshot, NodeUpdate, OperationalMode, PeerInfo,
+    PeerRegistry, WireMessage,
 };
 use nex_sec::{create_share_pin, redeem_share_pin, NodeIdentity, SharePin};
 use quinn::{ClientConfig, Endpoint, ServerConfig};
@@ -112,6 +112,79 @@ impl MeshDaemon {
 
     pub async fn peers(&self) -> Vec<PeerInfo> {
         self.state.read().await.registry.list()
+    }
+
+    pub async fn local_snapshot(&self) -> NodeSnapshot {
+        self.state.read().await.local_snapshot.clone()
+    }
+
+    pub async fn active_pin_info(&self) -> Option<(String, u64)> {
+        self.state
+            .read()
+            .await
+            .active_pin
+            .as_ref()
+            .map(|p| (p.pin.code.clone(), p.pin.expires_at_unix))
+    }
+
+    pub async fn cluster_secret(&self) -> [u8; 32] {
+        self.state.read().await.identity.cluster_secret
+    }
+
+    pub async fn upsert_peer(&self, peer: PeerInfo) {
+        self.state.write().await.registry.upsert(peer);
+    }
+
+    pub async fn remove_peer(&self, node_id: &str) -> bool {
+        let mut st = self.state.write().await;
+        if st.registry.get(node_id).is_some() {
+            st.registry.remove(node_id);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub async fn update_node(&self, node_id: &str, patch: NodeUpdate) -> Option<NodeSnapshot> {
+        let mut st = self.state.write().await;
+        let apply_patch = |snap: &mut NodeSnapshot| {
+            if let Some(name) = &patch.display_name {
+                snap.display_name = Some(name.clone());
+            }
+            if let Some(dt) = patch.device_type {
+                snap.device_type = dt;
+            }
+            if let Some(cp) = &patch.cloud_provider {
+                snap.cloud_provider = cp.clone();
+            }
+            if let Some(auto) = patch.auto_control {
+                snap.auto_control = auto;
+            }
+            if let Some(cpu) = patch.cpu_quota_pct {
+                snap.cpu_quota_pct = cpu.clamp(1, 100);
+            }
+            if let Some(ram) = patch.ram_quota_mb {
+                snap.ram_quota_mb = ram;
+            }
+            if let Some(role) = patch.role {
+                snap.role = role;
+            }
+            if let Some(mode) = patch.mode {
+                snap.mode = mode;
+            }
+        };
+
+        if st.identity.node_id == node_id {
+            apply_patch(&mut st.local_snapshot);
+            return Some(st.local_snapshot.clone());
+        }
+        if let Some(mut peer) = st.registry.get(node_id).cloned() {
+            apply_patch(&mut peer.snapshot);
+            let updated = peer.snapshot.clone();
+            st.registry.upsert(peer);
+            return Some(updated);
+        }
+        None
     }
 
     pub async fn create_pin(&self, ttl_secs: u64) -> Result<(String, u64)> {
@@ -287,6 +360,12 @@ pub async fn join_with_pin(
         quic_addr: admit.quic_addr.clone(),
         snapshot: NodeSnapshot {
             node_id: admit.host_node_id.clone(),
+            display_name: None,
+            device_type: DeviceKind::Pc,
+            cloud_provider: None,
+            auto_control: true,
+            cpu_quota_pct: 100,
+            ram_quota_mb: None,
             os_name: "remote".into(),
             io_backend: "quic".into(),
             gpu_backend: "unknown".into(),
@@ -860,6 +939,12 @@ mod tests {
     fn scheduler_prefers_healthy_high_headroom_node() {
         let hot_node = NodeSnapshot {
             node_id: "hot".into(),
+            display_name: None,
+            device_type: DeviceKind::Pc,
+            cloud_provider: None,
+            auto_control: true,
+            cpu_quota_pct: 100,
+            ram_quota_mb: None,
             os_name: "Linux".into(),
             io_backend: "io_uring".into(),
             gpu_backend: "CUDA".into(),
@@ -877,6 +962,12 @@ mod tests {
         };
         let cool_node = NodeSnapshot {
             node_id: "cool".into(),
+            display_name: None,
+            device_type: DeviceKind::Laptop,
+            cloud_provider: None,
+            auto_control: true,
+            cpu_quota_pct: 100,
+            ram_quota_mb: None,
             os_name: "macOS".into(),
             io_backend: "kqueue".into(),
             gpu_backend: "Metal".into(),

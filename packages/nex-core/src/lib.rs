@@ -33,6 +33,16 @@ pub struct ResourceSpec {
     pub vram_mb: u64,
 }
 
+/// Hardware form factor or cloud runtime category of a Nex node.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum DeviceKind {
+    Laptop,
+    #[default]
+    Pc,
+    Cloud,
+}
+
 /// Thermal and health state used for proactive workload throttling/migration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HealthStatus {
@@ -45,6 +55,12 @@ pub enum HealthStatus {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NodeSnapshot {
     pub node_id: String,
+    pub display_name: Option<String>,
+    pub device_type: DeviceKind,
+    pub cloud_provider: Option<String>,
+    pub auto_control: bool,
+    pub cpu_quota_pct: u8,
+    pub ram_quota_mb: Option<u64>,
     pub os_name: String,
     pub io_backend: String,
     pub gpu_backend: String,
@@ -53,6 +69,19 @@ pub struct NodeSnapshot {
     pub resources: ResourceSpec,
     pub max_temp_celsius: Option<f32>,
     pub health: HealthStatus,
+}
+
+/// Patch payload for updating a node's configuration from CLI or UI dialog.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct NodeUpdate {
+    pub display_name: Option<String>,
+    pub device_type: Option<DeviceKind>,
+    pub cloud_provider: Option<Option<String>>,
+    pub auto_control: Option<bool>,
+    pub cpu_quota_pct: Option<u8>,
+    pub ram_quota_mb: Option<Option<u64>>,
+    pub role: Option<NodeRole>,
+    pub mode: Option<OperationalMode>,
 }
 
 /// Live peer metadata advertised over discovery / mesh sync.
@@ -292,6 +321,12 @@ mod tests {
         let mut reg = PeerRegistry::new(10);
         let snap = NodeSnapshot {
             node_id: "a".into(),
+            display_name: Some("Node A".into()),
+            device_type: DeviceKind::Pc,
+            cloud_provider: None,
+            auto_control: true,
+            cpu_quota_pct: 100,
+            ram_quota_mb: None,
             os_name: "macOS".into(),
             io_backend: "kqueue".into(),
             gpu_backend: "Metal".into(),

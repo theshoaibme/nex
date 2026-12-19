@@ -8,21 +8,29 @@
 flowchart TB
     subgraph Access["🎛️ Control & Distribution"]
         direction LR
-        UI["🖥️ Desktop App"]
+        UI["🖥️ Web / Desktop UI"]
         CLI["⌨️ nex CLI"]
         DOC["🐳 nex-node"]
+    end
+
+    subgraph Cloud["☁️ Cloud Nodes · Training & GPU"]
+        direction LR
+        COLAB["📓 Google Colab"]
+        KAGGLE["🧪 Kaggle"]
+        VM["🖥️ Cloud VMs"]
     end
 
     subgraph Core["🧠 nex-core · Orchestration"]
         direction LR
         ROOT["👑 nex-root"]
         SCHED["⚡ Dynamic Scheduler"]
+        API["🔌 HTTP / IPC Bridge"]
         WAL["📜 WAL & Checkpoints"]
     end
 
     subgraph Sec["🛡️ nex-sec · Zero-Trust"]
         direction LR
-        ID["🔑 Ed25519 + Passkey"]
+        ID["🔑 Ed25519 + Share Pin"]
         MTLS["🔒 mTLS + X25519"]
         RBAC["🛂 RBAC & Cap Tokens"]
         GUARD["🚨 Sandbox & Quarantine"]
@@ -30,7 +38,7 @@ flowchart TB
 
     subgraph Net["🌐 nex-net · P2P Mesh"]
         direction LR
-        LAN["📡 mDNS LAN"]
+        LAN["📡 mDNS / UDP LAN"]
         WAN["🕳️ QUIC NAT Punch"]
         CODEC["🗜️ rkyv + LZ4/Zstd"]
     end
@@ -58,7 +66,9 @@ flowchart TB
         WIN["🪟 Windows · IOCP/DirectML"]
     end
 
-    Access --> Core
+    Access --> API
+    API --> Core
+    Cloud -->|Outbound QUIC + Pin| WAN
     Core <--> Sec
     Core --> Net
     Net <--> Resources

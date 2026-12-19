@@ -16,5 +16,9 @@ nex-net = { workspace = true }
 nex-sec = { workspace = true }
 nex-store = { workspace = true }
 anyhow = { workspace = true }
+blake3 = { workspace = true }
 clap = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 tokio = { workspace = true }

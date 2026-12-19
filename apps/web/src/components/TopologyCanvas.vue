@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
 import { Plus } from '@lucide/vue'
+import deviceCloudImg from '@/assets/device-cloud.svg'
 import deviceLaptopImg from '@/assets/device-laptop.png'
 import devicePcImg from '@/assets/device-pc.png'
 import Badge from '@/components/ui/Badge.vue'
@@ -10,7 +11,13 @@ import Button from '@/components/ui/Button.vue'
 export interface MeshNode {
   id: string
   name: string
-  deviceType: 'laptop' | 'pc' | 'server'
+  deviceType: 'laptop' | 'pc' | 'cloud'
+  cloudProvider?: string | null
+  autoControl?: boolean
+  cpuQuotaPct?: number
+  ramQuotaMb?: number | null
+  nodeRole?: 'Admin' | 'Operator' | 'Worker' | 'StorageOnly'
+  mode?: 'Eco' | 'Balanced' | 'Turbo' | 'RamFocus' | 'GpuFocus'
   role: 'Host' | 'Peer'
   address: string
   status: 'online' | 'offline'
@@ -19,7 +26,6 @@ export interface MeshNode {
   ramTotalGb: number | null
   gpuPct: number | null
   tempC: number | null
-  isCustom?: boolean
   connectedTo: string[]
 }
 
@@ -291,6 +297,7 @@ function handleNodeClick(id: string) {
 
 function deviceImage(type: MeshNode['deviceType']) {
   if (type === 'laptop') return deviceLaptopImg
+  if (type === 'cloud') return deviceCloudImg
   return devicePcImg
 }
 </script>
@@ -398,7 +405,7 @@ function deviceImage(type: MeshNode['deviceType']) {
         />
         <!-- Live Telemetry Inside Screen -->
         <div
-          v-if="item.node.cpuPct !== null"
+          v-if="item.node.cpuPct !== null && item.node.deviceType !== 'cloud'"
           :class="[
             'pointer-events-none absolute flex flex-col justify-center gap-1.5 overflow-hidden bg-transparent px-2.5 font-mono text-[10px] leading-none text-slate-100',
             item.node.deviceType === 'laptop'
@@ -457,7 +464,7 @@ function deviceImage(type: MeshNode['deviceType']) {
             selectedId === item.node.id ? 'ring-1 ring-primary/50' : '',
           ]"
         >
-          {{ item.node.role }}
+          {{ item.node.cloudProvider ? `${item.node.role} · ${item.node.cloudProvider}` : item.node.role }}
         </Badge>
       </div>
     </button>

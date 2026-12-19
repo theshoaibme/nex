@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112" fill="none">
+  <defs>
+    <linearGradient id="cloudGrad" x1="24" y1="18" x2="136" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+    <linearGradient id="cloudInner" x1="40" y1="30" x2="120" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#c7d2fe" stop-opacity="0.88" />
+    </linearGradient>
+  </defs>
+  <rect x="26" y="76" width="108" height="16" rx="8" fill="#0f172a" fill-opacity="0.22" />
+  <path
+    d="M44 82h72c13.255 0 24-10.745 24-24 0-11.86-8.604-21.709-19.914-23.649C115.908 21.564 103.896 12 89.5 12c-16.43 0-29.992 12.238-32.164 28.08C45.367 41.298 36 51.394 36 63.6 36 73.762 39.582 82 44 82Z"
+    fill="url(#cloudGrad)"
+    stroke="#93c5fd"
+    stroke-width="2"
+  />
+  <path
+    d="M50 75h62c9.941 0 18-8.059 18-18 0-8.895-6.453-16.282-14.936-17.737C111.931 29.673 102.922 22.5 92.125 22.5c-12.323 0-22.494 9.179-24.123 21.06C59.025 44.474 52 52.046 52 61.2 52 68.821 46.686 75 50 75Z"
+    fill="url(#cloudInner)"
+    fill-opacity="0.24"
+  />
+  <g stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+    <rect x="61" y="45" width="38" height="10" rx="3" fill="#0f172a" fill-opacity="0.35" />
+    <rect x="61" y="59" width="38" height="10" rx="3" fill="#0f172a" fill-opacity="0.35" />
+    <circle cx="67" cy="50" r="1.5" fill="#34d399" stroke="none" />
+    <circle cx="67" cy="64" r="1.5" fill="#38bdf8" stroke="none" />
+  </g>
+</svg>

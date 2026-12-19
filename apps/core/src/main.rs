@@ -1,8 +1,10 @@
+mod http;
+
 use anyhow::{anyhow, Context, Result};
 use clap::{Parser, Subcommand};
 use nex_core::{
-    ensure_nex_home, read_daemon_meta, ControlRequest, ControlResponse, NodeRole, NodeSnapshot,
-    OperationalMode,
+    ensure_nex_home, read_daemon_meta, ControlRequest, ControlResponse, DeviceKind, NodeRole,
+    NodeSnapshot, OperationalMode,
 };
 use nex_hal::probe_host;
 use nex_health::{evaluate_temperature, ThermalPolicy};
@@ -36,6 +38,9 @@ enum Commands {
         quic_bind: String,
         #[arg(long, default_value = "127.0.0.1:0")]
         control_bind: String,
+        /// HTTP JSON API bind address for the Web / Desktop UI
+        #[arg(long, default_value = "127.0.0.1:47823")]
+        http_bind: String,
         /// Disable UDP broadcast (tests / constrained networks)
         #[arg(long)]
         no_broadcast: bool,
@@ -58,6 +63,15 @@ enum Commands {
         quic_bind: String,
         #[arg(long)]
         home: Option<PathBuf>,
+        /// Device kind: laptop | pc | cloud
+        #[arg(long, default_value = "pc")]
+        device_type: String,
+        /// Optional cloud provider (e.g. colab, kaggle, runpod)
+        #[arg(long)]
+        provider: Option<String>,
+        /// Optional display name for the node
+        #[arg(long)]
+        name: Option<String>,
         #[arg(long)]
         no_broadcast: bool,
     },
@@ -76,15 +90,34 @@ enum PinCmd {
     },
 }
 
-fn local_snapshot() -> NodeSnapshot {
+fn parse_device_kind(s: &str) -> DeviceKind {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "laptop" => DeviceKind::Laptop,
+        "cloud" => DeviceKind::Cloud,
+        _ => DeviceKind::Pc,
+    }
+}
+
+fn local_snapshot_with(
+    display_name: Option<String>,
+    device_type: DeviceKind,
+    cloud_provider: Option<String>,
+) -> NodeSnapshot {
     let (caps, resources) = probe_host();
     let policy = ThermalPolicy::from_env(78.0, 90.0);
     let sampled_temp = std::env::var("NEX_SAMPLED_TEMP_C")
         .ok()
         .and_then(|v| v.parse::<f32>().ok());
     let health = evaluate_temperature(sampled_temp, policy);
+    let default_name = display_name.or_else(|| std::env::var("NEX_NODE_NAME").ok());
     NodeSnapshot {
         node_id: std::env::var("NEX_NODE_ID").unwrap_or_else(|_| "local-node".into()),
+        display_name: default_name,
+        device_type,
+        cloud_provider,
+        auto_control: true,
+        cpu_quota_pct: 100,
+        ram_quota_mb: None,
         os_name: caps.os_name,
         io_backend: caps.io_backend,
         gpu_backend: caps.gpu_backend,
@@ -94,6 +127,20 @@ fn local_snapshot() -> NodeSnapshot {
         max_temp_celsius: sampled_temp,
         health,
     }
+}
+
+fn local_snapshot() -> NodeSnapshot {
+    let dt = std::env::var("NEX_DEVICE_TYPE")
+        .map(|v| parse_device_kind(&v))
+        .unwrap_or_else(|_| {
+            if cfg!(target_os = "macos") {
+                DeviceKind::Laptop
+            } else {
+                DeviceKind::Pc
+            }
+        });
+    let cp = std::env::var("NEX_CLOUD_PROVIDER").ok();
+    local_snapshot_with(None, dt, cp)
 }
 
 fn parse_addr(s: &str) -> Result<SocketAddr> {
@@ -142,24 +189,29 @@ async fn main() -> Result<()> {
             discovery_port,
             quic_bind,
             control_bind,
+            http_bind,
             no_broadcast,
         } => {
             let home = ensure_nex_home()?;
             let config = MeshConfig {
-                home,
+                home: home.clone(),
                 discovery_bind: SocketAddr::from((Ipv4Addr::UNSPECIFIED, discovery_port)),
                 quic_bind: parse_addr(&quic_bind)?,
                 control_bind: parse_addr(&control_bind)?,
                 peer_ttl_secs: 30,
                 broadcast: !no_broadcast,
             };
-            let daemon = start_host(config, local_snapshot()).await?;
+            let mut host_snap = local_snapshot();
+            host_snap.role = NodeRole::Admin;
+            let daemon = start_host(config, host_snap).await?;
+            let http_addr = http::start_http_server(parse_addr(&http_bind)?, daemon.clone(), home).await?;
             println!(
-                "nex daemon started node_id={} discovery={} quic={} control={}",
+                "nex daemon started node_id={} discovery={} quic={} control={} http={}",
                 daemon.node_id().await,
                 daemon.discovery_addr().await,
                 daemon.quic_addr().await,
-                daemon.control_addr()
+                daemon.control_addr(),
+                http_addr
             );
             println!("Create a pin with: nex pin create");
             println!("Press Ctrl-C to stop.");
@@ -194,6 +246,9 @@ async fn main() -> Result<()> {
             discovery_port,
             quic_bind,
             home,
+            device_type,
+            provider,
+            name,
             no_broadcast,
         } => {
             let home = match home {
@@ -215,7 +270,8 @@ async fn main() -> Result<()> {
                 peer_ttl_secs: 30,
                 broadcast: !no_broadcast,
             };
-            let daemon = join_with_pin(config, local_snapshot(), &pin, peer_addr).await?;
+            let snap = local_snapshot_with(name, parse_device_kind(&device_type), provider);
+            let daemon = join_with_pin(config, snap, &pin, peer_addr).await?;
             println!(
                 "joined mesh node_id={} peers={}",
                 daemon.node_id().await,

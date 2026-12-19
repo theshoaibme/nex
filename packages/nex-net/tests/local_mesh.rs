@@ -1,5 +1,5 @@
 use nex_core::{
-    HealthStatus, NodeRole, NodeSnapshot, OperationalMode, ResourceSpec,
+    DeviceKind, HealthStatus, NodeRole, NodeSnapshot, OperationalMode, ResourceSpec,
 };
 use nex_net::{join_with_pin, start_host, MeshConfig};
 use std::net::{Ipv4Addr, SocketAddr};
@@ -8,6 +8,12 @@ use std::time::Duration;
 fn snap(label: &str) -> NodeSnapshot {
     NodeSnapshot {
         node_id: label.into(),
+        display_name: Some(label.into()),
+        device_type: DeviceKind::Pc,
+        cloud_provider: None,
+        auto_control: true,
+        cpu_quota_pct: 100,
+        ram_quota_mb: None,
         os_name: "test".into(),
         io_backend: "test".into(),
         gpu_backend: "none".into(),
